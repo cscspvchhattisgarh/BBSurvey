@@ -372,10 +372,10 @@
         </div>
 
         <div class="gps-box">
-          <div class="gps-status" id="gpsStatus">📍 Capturing GPS Location...</div>
+          <div class="gps-status" id="gpsStatus">📍 Capturing GPS Location (Optional)...</div>
           <div class="gps-coords">
-            <input type="text" id="latitude" placeholder="Latitude" readonly required>
-            <input type="text" id="longitude" placeholder="Longitude" readonly required>
+            <input type="text" id="latitude" placeholder="Latitude (Optional)" readonly>
+            <input type="text" id="longitude" placeholder="Longitude (Optional)" readonly>
           </div>
         </div>
       </div>
@@ -579,11 +579,14 @@
           status.style.color = "var(--success)";
         },
         error => {
-          status.innerHTML = "⚠️ Location Permission Required. Please enable GPS.";
-          status.style.color = "var(--error)";
+          status.innerHTML = "⚠️ GPS Location Not Available (Proceeding without GPS)";
+          status.style.color = "#d97706";
         },
         { enableHighAccuracy: true, timeout: 10000 }
       );
+    } else {
+      status.innerHTML = "⚠️ GPS Not Supported by Browser (Proceeding without GPS)";
+      status.style.color = "#d97706";
     }
   }
 
@@ -779,7 +782,6 @@
       document.getElementById("mobileNumber").value = data.vleMobile || "";
       vleMappings = data.mappings || [];
 
-      // यदि पेज लोड पर masterData किसी कारण से खाली रह गया हो तो दोबारा लोड करें
       if (!masterData || masterData.length === 0) {
         const mRes = await fetch(API_URL + "?action=getMasters");
         masterData = await mRes.json();
@@ -807,7 +809,6 @@
       opt.value = d; opt.textContent = d;
       select.appendChild(opt);
     });
-    // यदि केवल 1 ही जिला मैप है तो अपने-आप सेलेक्ट करें
     if (districts.length === 1) {
       select.value = districts[0];
       onDistrictChange();
@@ -975,12 +976,6 @@
       return; 
     }
 
-    if (!document.getElementById("latitude").value) {
-      alert("❌ कृपया आगे बढ़ने के लिए GPS/लोकेशन की अनुमति दें!");
-      captureGPS(); 
-      return;
-    }
-
     const surveyItems = [
       { id: "gpon_inst", label: "GPON Equipment" },
       { id: "ap_pole", label: "Access Point Pole" },
@@ -1017,6 +1012,9 @@
     const selectedBlock = document.getElementById("blockSelect").value;
     const selectedGp = document.getElementById("gpSelect").value;
 
+    const latVal = document.getElementById("latitude").value.trim() || "Not Available";
+    const lngVal = document.getElementById("longitude").value.trim() || "Not Available";
+
     const payload = {
       surveyorDistrict: selectedDistrict,
       surveyorBlock: selectedBlock,
@@ -1025,8 +1023,8 @@
       vleName: document.getElementById("vleName").value,
       mobileNumber: mobVal,
       emailId: document.getElementById("emailId").value,
-      latitude: document.getElementById("latitude").value,
-      longitude: document.getElementById("longitude").value,
+      latitude: latVal,
+      longitude: lngVal,
 
       districtName: selectedDistrict,
       districtCode: getVal(selectedGPData, "DISTRICT CODE"),
